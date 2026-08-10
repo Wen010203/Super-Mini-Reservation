@@ -1,54 +1,733 @@
-import json
+<!DOCTYPE html>
 
-from telegram import (
-    Update,
-    ReplyKeyboardMarkup,
-    KeyboardButton,
-    WebAppInfo,
-)
+<html lang="en">
 
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    MessageHandler,
-    ContextTypes,
-    filters,
-)
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Hotel Check-in</title>
 
 
-# ============================================================
-# BOT TOKEN
-# ============================================================
+<!-- =====================================================
+     TELEGRAM MINI APP
+====================================================== -->
 
-# IMPORTANT:
-# Put your NEW token here after regenerating it with @BotFather.
-
-TOKEN = "8851453924:AAHwlFnWdkwWNuvUYW1fdKkZNkTGPM7oOjk"
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
-# ============================================================
-# WEB APP URL
-# ============================================================
+<style>
 
-WEB_APP_URL = (
-    "https://wen010203.github.io/"
-    "Mini-Mini-hotel-Reservation-/"
-)
+* {
+    box-sizing: border-box;
+}
 
 
-# ============================================================
-# ROOM INFORMATION
-#
-# YOU CAN CHANGE YOUR PRICES HERE
-# ============================================================
+body {
 
-ROOMS = {
+    margin: 0;
+
+    padding: 20px;
+
+    font-family:
+        Arial,
+        sans-serif;
+
+    background: #f4f6f8;
+
+    color: #222;
+}
+
+
+.container {
+
+    max-width: 600px;
+
+    margin: auto;
+}
+
+
+h1 {
+
+    text-align: center;
+
+    margin-bottom: 5px;
+}
+
+
+.subtitle {
+
+    text-align: center;
+
+    color: #666;
+
+    margin-bottom: 25px;
+}
+
+
+.card {
+
+    background: white;
+
+    padding: 20px;
+
+    border-radius: 15px;
+
+    margin-bottom: 15px;
+
+    box-shadow:
+        0 2px 8px
+        rgba(0,0,0,0.08);
+}
+
+
+label {
+
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 7px;
+}
+
+
+input,
+select,
+textarea {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border:
+        1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+    margin-bottom: 15px;
+}
+
+
+textarea {
+
+    min-height: 80px;
+
+    resize: vertical;
+}
+
+
+.row {
+
+    display: flex;
+
+    gap: 10px;
+}
+
+
+.row > div {
+
+    flex: 1;
+}
+
+
+/* =====================================================
+   ROOM TYPE
+====================================================== */
+
+.room-type-section {
+
+    margin-bottom: 20px;
+}
+
+
+.room-type-title {
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    margin-bottom: 10px;
+
+    padding-bottom: 6px;
+
+    border-bottom:
+        1px solid #ddd;
+}
+
+
+.room-type-price {
+
+    color: #1687ff;
+
+    font-weight: normal;
+}
+
+
+.rooms {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 8px;
+}
+
+
+.room-button {
+
+    padding: 12px 5px;
+
+    border:
+        1px solid #ccc;
+
+    background: white;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 15px;
+}
+
+
+.room-button.selected {
+
+    background: #1687ff;
+
+    color: white;
+
+    border-color: #1687ff;
+}
+
+
+.room-button:active {
+
+    transform: scale(0.97);
+}
+
+
+.total-box {
+
+    background: #eef6ff;
+
+    padding: 15px;
+
+    border-radius: 10px;
+
+    margin-top: 10px;
+}
+
+
+.total-row {
+
+    display: flex;
+
+    justify-content:
+        space-between;
+
+    margin: 7px 0;
+}
+
+
+.grand-total {
+
+    font-size: 22px;
+
+    font-weight: bold;
+}
+
+
+#submitBtn {
+
+    width: 100%;
+
+    padding: 15px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: #1687ff;
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+
+#submitBtn:active {
+
+    transform: scale(0.98);
+}
+
+
+#submitBtn:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+.error {
+
+    color: #d00;
+
+    font-size: 14px;
+
+    margin-bottom: 10px;
+}
+
+
+.selected-info {
+
+    background: #f1f8ff;
+
+    padding: 10px;
+
+    border-radius: 8px;
+
+    margin-top: 10px;
+
+    font-size: 14px;
+}
+
+
+.room-help {
+
+    color: #666;
+
+    font-size: 14px;
+
+    margin-top: -5px;
+
+    margin-bottom: 15px;
+}
+
+
+.price-list {
+
+    font-size: 14px;
+
+    color: #555;
+
+    margin-top: 5px;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>🏨 Hotel Check-in</h1>
+
+
+<div class="subtitle">
+
+    សូមបំពេញព័ត៌មានភ្ញៀវ
+
+</div>
+
+
+<!-- =====================================================
+     GUEST INFORMATION
+====================================================== -->
+
+<div class="card">
+
+    <h2>👤 Guest Information</h2>
+
+
+    <label>
+        Guest Type / ប្រភេទភ្ញៀវ
+    </label>
+
+
+    <select id="guestType">
+
+        <option value="Walk-in">
+            Walk-in
+        </option>
+
+        <option value="Booking">
+            Booking
+        </option>
+
+        <option value="Agency">
+            Agency
+        </option>
+
+        <option value="Group">
+            Group
+        </option>
+
+    </select>
+
+
+    <label>
+        Pax / ចំនួនភ្ញៀវ
+    </label>
+
+
+    <input
+        type="number"
+        id="pax"
+        min="1"
+        value="1"
+    >
+
+
+    <div class="row">
+
+
+        <div>
+
+            <label>
+                Adult
+            </label>
+
+
+            <input
+                type="number"
+                id="adult"
+                min="0"
+                value="1"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>
+                Children
+            </label>
+
+
+            <input
+                type="number"
+                id="children"
+                value="0"
+                readonly
+            >
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     ROOM
+====================================================== -->
+
+<div class="card">
+
+    <h2>🚪 Room / បន្ទប់</h2>
+
+
+    <p class="room-help">
+
+        Select one or more rooms.
+        You can select rooms from
+        different room types.
+
+    </p>
+
+
+    <div id="roomsContainer"></div>
+
+
+    <div class="selected-info">
+
+        Selected Rooms:
+
+        <strong id="selectedRoomDisplay">
+            None
+        </strong>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     STAY
+====================================================== -->
+
+<div class="card">
+
+    <h2>🗓️ Stay</h2>
+
+
+    <label>
+        Check-in
+    </label>
+
+
+    <input
+        type="date"
+        id="checkin"
+    >
+
+
+    <label>
+        Number of Nights
+    </label>
+
+
+    <input
+        type="number"
+        id="nights"
+        min="1"
+        value="1"
+    >
+
+
+    <label>
+        Check-out
+    </label>
+
+
+    <input
+        type="date"
+        id="checkout"
+        readonly
+    >
+
+</div>
+
+
+<!-- =====================================================
+     PAYMENT
+====================================================== -->
+
+<div class="card">
+
+    <h2>💳 Payment</h2>
+
+
+    <label>
+        Payment Status
+    </label>
+
+
+    <select id="paymentStatus">
+
+        <option value="រួចរាល់">
+            រួចរាល់
+        </option>
+
+        <option value="មិនទាន់រួចរាល់">
+            មិនទាន់រួចរាល់
+        </option>
+
+    </select>
+
+
+    <label>
+        Payment Method
+    </label>
+
+
+    <select id="paymentMethod">
+
+        <option value="AC">
+            AC
+        </option>
+
+        <option value="Cash">
+            Cash
+        </option>
+
+        <option value="Card">
+            Card
+        </option>
+
+    </select>
+
+</div>
+
+
+<!-- =====================================================
+     CONTACT
+====================================================== -->
+
+<div class="card">
+
+    <h2>📞 Contact</h2>
+
+
+    <label>
+        Phone
+    </label>
+
+
+    <input
+        type="tel"
+        id="phone"
+        placeholder="+855"
+    >
+
+
+    <label>
+        Note
+    </label>
+
+
+    <textarea
+        id="note"
+        placeholder="None"
+    ></textarea>
+
+</div>
+
+
+<!-- =====================================================
+     TOTAL
+====================================================== -->
+
+<div class="card">
+
+    <h2>💰 Summary</h2>
+
+
+    <div class="total-box">
+
+
+        <div class="total-row">
+
+            <span>
+                Rooms
+            </span>
+
+            <span id="roomCount">
+                0
+            </span>
+
+        </div>
+
+
+        <div class="total-row">
+
+            <span>
+                Price / Night
+            </span>
+
+            <span id="perNight">
+                $0
+            </span>
+
+        </div>
+
+
+        <div class="total-row">
+
+            <span>
+                Nights
+            </span>
+
+            <span id="nightDisplay">
+                1
+            </span>
+
+        </div>
+
+
+        <hr>
+
+
+        <div class="total-row grand-total">
+
+            <span>
+                #Total
+            </span>
+
+            <span id="total">
+                $0
+            </span>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<div
+    id="error"
+    class="error"
+></div>
+
+
+<button id="submitBtn">
+
+    ✅ Submit Check-in
+
+</button>
+
+
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+====================================================== -->
+
+<script>
+
+
+// ========================================================
+// TELEGRAM
+// ========================================================
+
+const tg =
+    window.Telegram.WebApp;
+
+
+tg.ready();
+
+tg.expand();
+
+
+// ========================================================
+// ROOM INFORMATION
+//
+// CHANGE YOUR PRICES HERE
+//
+// IMPORTANT:
+// These prices must match bot.py.
+// ========================================================
+
+const ROOMS = {
 
     "Double Room": {
 
-        "price": 25,
+        price: 25,
 
-        "rooms": [
+        rooms: [
             "101",
             "102",
             "103",
@@ -60,47 +739,50 @@ ROOMS = {
             "302",
             "303",
             "403",
-            "405",
-        ],
+            "405"
+        ]
+
     },
 
 
     "Big + Small": {
 
-        "price": 30,
+        price: 30,
 
-        "rooms": [
+        rooms: [
             "104",
             "105",
             "204",
             "205",
             "304",
             "305",
-            "401",
-        ],
+            "401"
+        ]
+
     },
 
 
     "Triple Room": {
 
-        "price": 35,
+        price: 35,
 
-        "rooms": [
+        rooms: [
             "106",
             "107",
             "206",
             "207",
             "306",
-            "307",
-        ],
+            "307"
+        ]
+
     },
 
 
     "Standard Twin": {
 
-        "price": 25,
+        price: 25,
 
-        "rooms": [
+        rooms: [
             "108",
             "109",
             "208",
@@ -109,511 +791,790 @@ ROOMS = {
             "402",
             "404",
             "406",
-            "407",
-        ],
+            "407"
+        ]
+
     },
 
 
     "Family Room": {
 
-        "price": 25,
+        price: 25,
 
-        "rooms": [
+        rooms: [
             "110",
             "210",
             "310",
-            "408",
-        ],
-    },
+            "408"
+        ]
+
+    }
+
+};
+
+
+// ========================================================
+// SELECTED ROOMS
+// ========================================================
+
+let selectedRooms = [];
+
+
+// ========================================================
+// CREATE ROOM BUTTONS
+// ========================================================
+
+function createRooms() {
+
+
+    const container =
+        document.getElementById(
+            "roomsContainer"
+        );
+
+
+    container.innerHTML = "";
+
+
+    Object.entries(ROOMS)
+        .forEach(
+            ([roomType, information]) => {
+
+
+        const section =
+            document.createElement(
+                "div"
+            );
+
+
+        section.className =
+            "room-type-section";
+
+
+        // ==================================================
+        // TITLE
+        // ==================================================
+
+        const title =
+            document.createElement(
+                "div"
+            );
+
+
+        title.className =
+            "room-type-title";
+
+
+        title.innerHTML =
+
+            `${roomType}
+             <span class="room-type-price">
+             — $${information.price}/night
+             </span>`;
+
+
+        section.appendChild(
+            title
+        );
+
+
+        // ==================================================
+        // ROOM BUTTONS
+        // ==================================================
+
+        const roomsDiv =
+            document.createElement(
+                "div"
+            );
+
+
+        roomsDiv.className =
+            "rooms";
+
+
+        information.rooms.forEach(
+            roomNumber => {
+
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+
+            button.className =
+                "room-button";
+
+
+            button.textContent =
+                roomNumber;
+
+
+            button.dataset.room =
+                roomNumber;
+
+
+            button.dataset.type =
+                roomType;
+
+
+            button.dataset.price =
+                information.price;
+
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    toggleRoom(
+                        roomNumber,
+                        roomType,
+                        information.price,
+                        button
+                    );
+
+                }
+            );
+
+
+            roomsDiv.appendChild(
+                button
+            );
+
+        });
+
+
+        section.appendChild(
+            roomsDiv
+        );
+
+
+        container.appendChild(
+            section
+        );
+
+    });
+
 }
 
 
-# ============================================================
-# CREATE ROOM PRICE LOOKUP
-# ============================================================
+// ========================================================
+// SELECT / UNSELECT ROOM
+// ========================================================
 
-ROOM_PRICES = {}
+function toggleRoom(
+    roomNumber,
+    roomType,
+    price,
+    button
+) {
 
-ROOM_TYPES = {}
+
+    const existingIndex =
+        selectedRooms.findIndex(
+            room =>
+                room.number ===
+                roomNumber
+        );
 
 
-for room_type, information in ROOMS.items():
+    if (
+        existingIndex === -1
+    ) {
 
-    price = information["price"]
 
-    ROOM_TYPES[room_type] = {
-        "price": price,
-        "rooms": information["rooms"],
+        // ADD ROOM
+
+        selectedRooms.push({
+
+            number:
+                roomNumber,
+
+            type:
+                roomType,
+
+            price:
+                price
+
+        });
+
+
+        button.classList.add(
+            "selected"
+        );
+
+
+    } else {
+
+
+        // REMOVE ROOM
+
+        selectedRooms.splice(
+            existingIndex,
+            1
+        );
+
+
+        button.classList.remove(
+            "selected"
+        );
+
     }
 
-    for room_number in information["rooms"]:
 
-        ROOM_PRICES[room_number] = price
+    updateSummary();
 
-
-# ============================================================
-# START
-# ============================================================
-
-async def start(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
-
-    keyboard = [
-
-        [
-            KeyboardButton(
-                text="🏨 Open Hotel Check-in",
-
-                web_app=WebAppInfo(
-                    url=WEB_APP_URL
-                ),
-            )
-        ]
-
-    ]
+}
 
 
-    await update.message.reply_text(
+// ========================================================
+// UPDATE SUMMARY
+// ========================================================
 
-        "🏨 HOTEL CHECK-IN\n\n"
-
-        "Press the button below to open "
-        "the hotel check-in form.\n\n"
-
-        "សូមចុចប៊ូតុងខាងក្រោម "
-        "ដើម្បីបើកទម្រង់ Check-in៖",
-
-        reply_markup=ReplyKeyboardMarkup(
-
-            keyboard,
-
-            resize_keyboard=True,
-
-        ),
-    )
+function updateSummary() {
 
 
-# ============================================================
-# RECEIVE WEB APP DATA
-# ============================================================
-
-async def receive_web_app_data(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
-
-    # ========================================================
-    # READ DATA
-    # ========================================================
-
-    try:
-
-        raw_data = (
-            update.effective_message
-            .web_app_data
-            .data
-        )
-
-        data = json.loads(raw_data)
-
-    except Exception as error:
-
-        print(
-            "Web App Data Error:",
-            error
-        )
-
-        await update.message.reply_text(
-            "❌ Could not read the check-in information."
-        )
-
-        return
+    const roomCount =
+        selectedRooms.length;
 
 
-    # ========================================================
-    # GUEST TYPE
-    # ========================================================
-
-    guest_type = data.get(
-        "guest_type",
-        "-"
-    )
+    let pricePerNight = 0;
 
 
-    # ========================================================
-    # PAX
-    # ========================================================
+    selectedRooms.forEach(
+        room => {
 
-    try:
+            pricePerNight +=
+                Number(
+                    room.price
+                );
 
-        pax = int(
-            data.get(
-                "pax",
-                0
-            )
-        )
-
-    except (ValueError, TypeError):
-
-        pax = 0
+        }
+    );
 
 
-    # ========================================================
-    # ADULT
-    # ========================================================
-
-    try:
-
-        adult = int(
-            data.get(
-                "adult",
-                0
-            )
-        )
-
-    except (ValueError, TypeError):
-
-        adult = 0
+    const nights =
+        Number(
+            document.getElementById(
+                "nights"
+            ).value
+        ) || 0;
 
 
-    # ========================================================
-    # CHILDREN
-    # ========================================================
-
-    children = max(
-        pax - adult,
-        0
-    )
+    const total =
+        pricePerNight * nights;
 
 
-    # ========================================================
-    # ROOMS
-    # ========================================================
-
-    selected_rooms = data.get(
-        "rooms",
-        []
-    )
+    document.getElementById(
+        "roomCount"
+    ).textContent =
+        roomCount;
 
 
-    if not isinstance(
-        selected_rooms,
-        list
-    ):
-
-        selected_rooms = []
+    document.getElementById(
+        "perNight"
+    ).textContent =
+        `$${pricePerNight}`;
 
 
-    # ========================================================
-    # GET ROOM NUMBERS
-    # ========================================================
+    document.getElementById(
+        "nightDisplay"
+    ).textContent =
+        nights;
 
-    room_numbers = []
+
+    document.getElementById(
+        "total"
+    ).textContent =
+        `$${total}`;
 
 
-    for room in selected_rooms:
+    // ====================================================
+    // SELECTED ROOM DISPLAY
+    // ====================================================
 
-        if isinstance(
-            room,
-            dict
-        ):
+    const display =
+        document.getElementById(
+            "selectedRoomDisplay"
+        );
 
-            room_number = str(
-                room.get(
-                    "number",
-                    ""
+
+    if (
+        selectedRooms.length === 0
+    ) {
+
+        display.textContent =
+            "None";
+
+    } else {
+
+        display.textContent =
+            selectedRooms
+                .map(
+                    room =>
+                        `${room.number}`
                 )
-            )
+                .join(", ");
 
-        else:
+    }
 
-            room_number = str(
-                room
-            )
+}
 
 
-        if room_number:
+// ========================================================
+// PAX / ADULT / CHILDREN
+// ========================================================
 
-            room_numbers.append(
-                room_number
-            )
-
-
-    # ========================================================
-    # REMOVE DUPLICATES
-    # ========================================================
-
-    room_numbers = list(
-        dict.fromkeys(
-            room_numbers
-        )
-    )
+function updateChildren() {
 
 
-    # ========================================================
-    # CALCULATE PRICE PER NIGHT
-    # ========================================================
+    const pax =
+        Number(
+            document.getElementById(
+                "pax"
+            ).value
+        ) || 0;
 
-    price_per_night = 0
+
+    let adult =
+        Number(
+            document.getElementById(
+                "adult"
+            ).value
+        ) || 0;
 
 
-    for room_number in room_numbers:
+    if (adult > pax) {
 
-        price = ROOM_PRICES.get(
-            room_number,
+        adult = pax;
+
+        document.getElementById(
+            "adult"
+        ).value =
+            adult;
+
+    }
+
+
+    const children =
+        Math.max(
+            pax - adult,
             0
-        )
-
-        price_per_night += price
+        );
 
 
-    # ========================================================
-    # NIGHTS
-    # ========================================================
+    document.getElementById(
+        "children"
+    ).value =
+        children;
 
-    try:
-
-        nights = int(
-            data.get(
-                "nights",
-                0
-            )
-        )
-
-    except (ValueError, TypeError):
-
-        nights = 0
+}
 
 
-    # ========================================================
-    # TOTAL
-    # ========================================================
+// ========================================================
+// CHECK-OUT CALCULATION
+// ========================================================
 
-    total = (
-        price_per_night
-        * nights
-    )
+function updateCheckout() {
 
 
-    # ========================================================
-    # DATES
-    # ========================================================
-
-    checkin_text = data.get(
-        "checkin",
-        "-"
-    )
+    const checkin =
+        document.getElementById(
+            "checkin"
+        ).value;
 
 
-    checkout_text = data.get(
-        "checkout",
-        "-"
-    )
+    const nights =
+        Number(
+            document.getElementById(
+                "nights"
+            ).value
+        ) || 0;
 
 
-    # ========================================================
-    # PAYMENT
-    # ========================================================
+    if (
+        !checkin ||
+        nights < 1
+    ) {
 
-    payment_status = data.get(
-        "payment_status",
-        "-"
-    )
+        document.getElementById(
+            "checkout"
+        ).value =
+            "";
 
+        return;
 
-    payment_method = data.get(
-        "payment_method",
-        "-"
-    )
-
-
-    # ========================================================
-    # PHONE
-    # ========================================================
-
-    phone = data.get(
-        "phone",
-        "-"
-    )
+    }
 
 
-    # ========================================================
-    # NOTE
-    # ========================================================
-
-    note = data.get(
-        "note",
-        "None"
-    )
+    const date =
+        new Date(
+            checkin + "T00:00:00"
+        );
 
 
-    if not note:
-
-        note = "None"
-
-
-    # ========================================================
-    # ROOM TEXT
-    # ========================================================
-
-    rooms_text = ", ".join(
-        room_numbers
-    )
+    date.setDate(
+        date.getDate()
+        + nights
+    );
 
 
-    if not rooms_text:
-
-        rooms_text = "-"
-
-
-    # ========================================================
-    # ROOM TYPE / PRICE DETAILS
-    #
-    # This shows each room and its price.
-    # ========================================================
-
-    room_price_lines = []
+    const year =
+        date.getFullYear();
 
 
-    for room_number in room_numbers:
+    const month =
+        String(
+            date.getMonth() + 1
+        ).padStart(
+            2,
+            "0"
+        );
 
-        room_price = ROOM_PRICES.get(
-            room_number,
+
+    const day =
+        String(
+            date.getDate()
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    document.getElementById(
+        "checkout"
+    ).value =
+        `${year}-${month}-${day}`;
+
+}
+
+
+// ========================================================
+// EVENTS
+// ========================================================
+
+document.getElementById(
+    "pax"
+).addEventListener(
+    "input",
+    updateChildren
+);
+
+
+document.getElementById(
+    "adult"
+).addEventListener(
+    "input",
+    updateChildren
+);
+
+
+document.getElementById(
+    "nights"
+).addEventListener(
+    "input",
+    () => {
+
+        updateCheckout();
+
+        updateSummary();
+
+    }
+);
+
+
+document.getElementById(
+    "checkin"
+).addEventListener(
+    "change",
+    updateCheckout
+);
+
+
+// ========================================================
+// SUBMIT
+// ========================================================
+
+document.getElementById(
+    "submitBtn"
+).addEventListener(
+    "click",
+    submitForm
+);
+
+
+// ========================================================
+// SUBMIT FUNCTION
+// ========================================================
+
+function submitForm() {
+
+
+    const error =
+        document.getElementById(
+            "error"
+        );
+
+
+    error.textContent =
+        "";
+
+
+    // ====================================================
+    // GUEST DATA
+    // ====================================================
+
+    const guestType =
+        document.getElementById(
+            "guestType"
+        ).value;
+
+
+    const pax =
+        Number(
+            document.getElementById(
+                "pax"
+            ).value
+        ) || 0;
+
+
+    const adult =
+        Number(
+            document.getElementById(
+                "adult"
+            ).value
+        ) || 0;
+
+
+    const children =
+        Math.max(
+            pax - adult,
             0
-        )
-
-        room_price_lines.append(
-            f"{room_number} (${room_price:.0f})"
-        )
+        );
 
 
-    room_price_text = ", ".join(
-        room_price_lines
-    )
+    // ====================================================
+    // VALIDATION
+    // ====================================================
+
+    if (pax < 1) {
+
+        error.textContent =
+            "❌ Please enter Pax.";
+
+        return;
+
+    }
 
 
-    # ========================================================
-    # FINAL MESSAGE
-    # ========================================================
+    if (adult > pax) {
 
-    message = (
+        error.textContent =
+            "❌ Adult cannot be greater than Pax.";
 
-        f"🏨 HOTEL CHECK-IN\n\n"
+        return;
 
-        f"សួស្តីបងភ្ញៀវ {guest_type} "
-        f"{pax}នាក់\n"
-
-        f"(Adult: {adult}, "
-        f"Children: {children})\n\n"
-
-        f"🚪 Room: {rooms_text}\n"
-
-        f"💵 Room Price: "
-        f"{room_price_text}\n\n"
-
-        f"🛏️ Price / Night: "
-        f"${price_per_night:.0f}\n"
-
-        f"🌙 Nights: {nights}\n"
-
-        f"💰 #Total: "
-        f"${total:.0f}\n"
-
-        f"💳 #Payment: "
-        f"{payment_status} "
-        f"({payment_method})\n\n"
-
-        f"🗓️ Check-in: "
-        f"{checkin_text}\n"
-
-        f"🗓️ Check-out: "
-        f"{checkout_text}\n\n"
-
-        f"📞 Phone: {phone}\n"
-
-        f"📝 Note: {note}"
-    )
+    }
 
 
-    # ========================================================
-    # SEND FINAL MESSAGE
-    # ========================================================
+    if (
+        selectedRooms.length === 0
+    ) {
 
-    await update.message.reply_text(
-        message
-    )
+        error.textContent =
+            "❌ Please select at least one room.";
 
+        return;
 
-    # ========================================================
-    # CONFIRMATION
-    # ========================================================
-
-    await update.message.reply_text(
-
-        "✅ Check-in saved successfully.\n\n"
-
-        "Press /start to register another guest."
-    )
+    }
 
 
-# ============================================================
-# MAIN
-# ============================================================
-
-def main():
-
-    application = (
-        Application
-        .builder()
-        .token(TOKEN)
-        .build()
-    )
+    const checkin =
+        document.getElementById(
+            "checkin"
+        ).value;
 
 
-    # ========================================================
-    # /start
-    # ========================================================
-
-    application.add_handler(
-
-        CommandHandler(
-            "start",
-            start
-        )
-    )
+    const nights =
+        Number(
+            document.getElementById(
+                "nights"
+            ).value
+        ) || 0;
 
 
-    # ========================================================
-    # WEB APP DATA
-    # ========================================================
-
-    application.add_handler(
-
-        MessageHandler(
-            filters.StatusUpdate.WEB_APP_DATA,
-            receive_web_app_data
-        )
-    )
+    const checkout =
+        document.getElementById(
+            "checkout"
+        ).value;
 
 
-    # ========================================================
-    # RUN BOT
-    # ========================================================
+    if (!checkin) {
 
-    print(
-        "🏨 Hotel Check-in Bot is running..."
-    )
+        error.textContent =
+            "❌ Please select check-in date.";
 
+        return;
 
-    application.run_polling()
+    }
 
 
-# ============================================================
-# RUN
-# ============================================================
+    if (nights < 1) {
 
-if __name__ == "__main__":
+        error.textContent =
+            "❌ Number of nights must be at least 1.";
 
-    main()
+        return;
+
+    }
+
+
+    // ====================================================
+    // PAYMENT
+    // ====================================================
+
+    const paymentStatus =
+        document.getElementById(
+            "paymentStatus"
+        ).value;
+
+
+    const paymentMethod =
+        document.getElementById(
+            "paymentMethod"
+        ).value;
+
+
+    // ====================================================
+    // CONTACT
+    // ====================================================
+
+    const phone =
+        document.getElementById(
+            "phone"
+        ).value.trim();
+
+
+    const note =
+        document.getElementById(
+            "note"
+        ).value.trim()
+        || "None";
+
+
+    // ====================================================
+    // SEND DATA
+    // ====================================================
+
+    const data = {
+
+        guest_type:
+            guestType,
+
+        pax:
+            pax,
+
+        adult:
+            adult,
+
+        children:
+            children,
+
+        rooms:
+            selectedRooms,
+
+        nights:
+            nights,
+
+        checkin:
+            checkin,
+
+        checkout:
+            checkout,
+
+        payment_status:
+            paymentStatus,
+
+        payment_method:
+            paymentMethod,
+
+        phone:
+            phone,
+
+        note:
+            note
+    };
+
+
+    // ====================================================
+    // DISABLE BUTTON
+    // ====================================================
+
+    const button =
+        document.getElementById(
+            "submitBtn"
+        );
+
+
+    button.disabled =
+        true;
+
+
+    button.textContent =
+        "⏳ Sending...";
+
+
+    // ====================================================
+    // SEND TO TELEGRAM BOT
+    // ====================================================
+
+    try {
+
+        tg.sendData(
+            JSON.stringify(data)
+        );
+
+    } catch (e) {
+
+        console.error(e);
+
+
+        error.textContent =
+            "❌ Could not send information.";
+
+
+        button.disabled =
+            false;
+
+
+        button.textContent =
+            "✅ Submit Check-in";
+
+    }
+
+}
+
+
+// ========================================================
+// INITIALIZE
+// ========================================================
+
+createRooms();
+
+updateChildren();
+
+updateCheckout();
+
+updateSummary();
+
+
+</script>
+
+
+</body>
+
+</html>
